@@ -1,11 +1,17 @@
 import { AfterViewInit, Component, ElementRef, signal, viewChild } from '@angular/core';
 import * as mapboxgl from 'mapbox-gl/esm';
 import { environment } from '../../../environments/environment.development';
+import {v4 as UUIDV4} from 'uuid';
 
 mapboxgl.setAccessToken(environment.mapboxKey);
 
 const DEFAULT_POSITION: [number, number] = [-75.37892832507542, 6.149060754796576];
-const POSITION_STORAGE_KEY = 'maps-app.markers-page.position';
+
+interface Marker {
+  id: string;
+  mapboxMarker: mapboxgl.Marker;
+}
+
 
 @Component({
   selector: 'app-markers-page',
@@ -17,43 +23,13 @@ const POSITION_STORAGE_KEY = 'maps-app.markers-page.position';
 export class MarkersPage implements AfterViewInit {
   divElement = viewChild<ElementRef>('map');
   map = signal<mapboxgl.Map | null>(null);
-
-  private getInitialPosition(): [number, number] {
-    const storedPosition = localStorage.getItem(POSITION_STORAGE_KEY);
-    if (!storedPosition) return [...DEFAULT_POSITION];
-
-    try {
-      const position: unknown = JSON.parse(storedPosition);
-      if (
-        typeof position === 'object' &&
-        position !== null &&
-        'lng' in position &&
-        'lat' in position &&
-        typeof position.lng === 'number' &&
-        typeof position.lat === 'number' &&
-        Number.isFinite(position.lng) &&
-        Number.isFinite(position.lat) &&
-        position.lng >= -180 &&
-        position.lng <= 180 &&
-        position.lat >= -90 &&
-        position.lat <= 90
-      ) {
-        return [position.lng, position.lat];
-      }
-    } catch (error) {
-      console.error('Could not read the saved marker position.', error);
-    }
-
-    console.warn('The saved marker position is invalid. Using the default position.');
-    localStorage.removeItem(POSITION_STORAGE_KEY);
-    return [...DEFAULT_POSITION];
-  }
+  markers = signal<Marker[]>([]);
 
   async ngAfterViewInit(): Promise<void> {
     if (!this.divElement) return;
     await new Promise(resolve => setTimeout(resolve, 100));
     const element = this.divElement()!.nativeElement;
-    const initialPosition = this.getInitialPosition();
+    const initialPosition = DEFAULT_POSITION;
 
     const map = new mapboxgl.Map({
       container: element, // container ID
@@ -61,26 +37,48 @@ export class MarkersPage implements AfterViewInit {
       center: initialPosition, // starting position [lng, lat]
       zoom: 14, // starting zoom
     });
-
-    const marker = new mapboxgl.Marker({
-      draggable: true,
-      color: 'green',
-    })
-    .setLngLat(initialPosition)
-    .addTo(map);
-
-    marker.on('dragend', () => {
-      const { lng, lat } = marker.getLngLat();
-      const position: [number, number] = [lng, lat];
-      localStorage.setItem(POSITION_STORAGE_KEY, JSON.stringify({ lng, lat }));
-      map.easeTo({ center: position });
-    });
     
     this.mapListener(map);
   }
 
-   mapListener(map: mapboxgl.Map) {
+  mapListener(map: mapboxgl.Map) {
 
-      this.map.set(map);
-    }
+    map.on('click', (event) => this.mapClick(event));
+
+    this.map.set(map);
+  }
+
+  mapClick(event: mapboxgl.MapMouseEvent) {
+    if (!this.map()) return;
+
+    console.log('click', event.lngLat);
+    this.buildMarker(event.lngLat, this.markerRandomColor());
+  } 
+
+  buildMarker(lngLat: mapboxgl.LngLat, color: string = 'blue') {
+    const mapBoxMarker = new mapboxgl.Marker({
+      draggable: true,
+      color,
+    })
+    .setLngLat(lngLat)
+    .addTo(this.map()!);
+
+    mapBoxMarker.on('dragend', () => {
+      const { lng, lat } = mapBoxMarker.getLngLat();
+      console.log('dragend', { lng, lat });
+    });
+    const newMarker: Marker = {
+      id: UUIDV4(),
+      mapboxMarker: mapBoxMarker
+    };
+    this.markers.update((markers) => [...markers, newMarker]);
+  }
+
+  markerRandomColor() : string {
+    const color = '#xxxxxx'.replace(/x/g, (y) =>
+      ((Math.random() * 16) | 0).toString(16)
+    );
+    return color;
+  }
+
 }
