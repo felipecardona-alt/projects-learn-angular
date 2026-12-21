@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { FullscreenMapPage } from './pages/fullscreen-map-page/fullscreen-map-page';
+import { MarkersPage } from './pages/markers-page/markers-page';
 
 export const routes: Routes = [
     {
@@ -9,7 +10,7 @@ export const routes: Routes = [
     },
     {
         path: 'markers',
-        component: FullscreenMapPage,
+        component: MarkersPage,
         title: 'Marcadores'
     },
     {
