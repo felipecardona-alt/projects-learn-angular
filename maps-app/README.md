@@ -2,12 +2,34 @@
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.2.
 
+## Project setup
+
+1. Install dependencies:
+
+```bash
+npm install
+```
+
+2. Create a `.env` file in the project root (`maps-app/`) with your Mapbox access token:
+
+```
+MAPBOX_KEY=your_mapbox_token_here
+```
+
+3. Generate the environment files (`src/environments/environment.ts` and `environment.development.ts`):
+
+```bash
+npm run envs
+```
+
+`.env` and `src/environments/` are git-ignored, so each developer must create them locally. `npm start` and `npm run build` run `npm run envs` automatically, but they fail with `MAPBOX_KEY is not set` if `.env` is missing.
+
 ## Development server
 
 To start a local development server, run:
 
 ```bash
-ng serve
+npm start
 ```
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
