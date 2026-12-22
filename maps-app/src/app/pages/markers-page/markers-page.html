@@ -1,17 +1,16 @@
 <div #map class="h-[calc(100vh-64px)]" bg-red-500></div>
 
-<section class="fixed w-[260px] bg-white rounded top-20 left-20">
-    <h2 class="text-2xl font-bold mb-2">Marcadores</h2>
+<section class="fixed w-[260px] bg-white rounded top-20 left-20 p-4 flex flex-col gap-3">
+    <h2 class="text-2xl font-bold">Marcadores</h2>
 
-    @if (markers().length === 0) {
-        <p>No hay marcadores actualmente</p>
-    } @else {
-        <app-radio-group
-            name="marker"
-            [options]="radioOptions()"
-            [selectedValue]="selectedMarker()"
-            (selectedValueChange)="selectedMarker.set($event)"
-        />
-    }
+    <app-radio-group
+        name="marker"
+        [options]="radioOptions()"
+        emptyLabel="No hay marcadores actualmente"
+        [showDelete]="true"
+        [selectedValue]="selectedMarker()"
+        (selectedValueChange)="onMarkerSelected($event)"
+        (deleteRequested)="deleteMarker($event)"
+    />
 
 </section>

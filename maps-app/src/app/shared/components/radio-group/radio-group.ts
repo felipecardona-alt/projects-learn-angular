@@ -1,8 +1,9 @@
-import { Component, input, model } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 
 export interface RadioOption {
   label: string;
   value: string;
+  color?: string;
 }
 
 @Component({
@@ -12,5 +13,8 @@ export interface RadioOption {
 export class RadioGroup {
   options = input.required<RadioOption[]>();
   name = input.required<string>();
+  emptyLabel = input<string | null>(null);
+  showDelete = input(false);
   selectedValue = model<string | null>(null);
+  deleteRequested = output<string>();
 }
