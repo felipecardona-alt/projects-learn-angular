@@ -1,7 +1,8 @@
-import { AfterViewInit, Component, ElementRef, signal, viewChild } from '@angular/core';
+import { AfterViewInit, Component, computed, ElementRef, signal, viewChild } from '@angular/core';
 import * as mapboxgl from 'mapbox-gl/esm';
 import { environment } from '../../../environments/environment.development';
 import {v4 as UUIDV4} from 'uuid';
+import { RadioGroup, RadioOption } from '../../shared/components/radio-group/radio-group';
 
 mapboxgl.setAccessToken(environment.mapboxKey);
 
@@ -15,15 +16,21 @@ interface Marker {
 
 @Component({
   selector: 'app-markers-page',
-  imports: [],
+  imports: [RadioGroup],
   templateUrl: './markers-page.html',
-  styleUrl: './markers-page.scss',
 })
 
 export class MarkersPage implements AfterViewInit {
   divElement = viewChild<ElementRef>('map');
   map = signal<mapboxgl.Map | null>(null);
   markers = signal<Marker[]>([]);
+  radioOptions = computed<RadioOption[]>(() =>
+    this.markers().map((marker, index) => ({
+      label: `Marcador ${index + 1}`,
+      value: marker.id,
+    }))
+  );
+  selectedMarker = signal<string | null>(null);
 
   async ngAfterViewInit(): Promise<void> {
     if (!this.divElement) return;

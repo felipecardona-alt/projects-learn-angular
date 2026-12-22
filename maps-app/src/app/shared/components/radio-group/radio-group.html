@@ -1,0 +1,15 @@
+<div class="flex flex-col gap-2">
+  @for (option of options(); track option.value) {
+    <label class="flex items-center gap-2 cursor-pointer">
+      <input
+        type="radio"
+        [name]="name()"
+        [value]="option.value"
+        [checked]="selectedValue() === option.value"
+        (change)="selectedValue.set(option.value)"
+        class="radio radio-primary"
+      />
+      <span>{{ option.label }}</span>
+    </label>
+  }
+</div>
