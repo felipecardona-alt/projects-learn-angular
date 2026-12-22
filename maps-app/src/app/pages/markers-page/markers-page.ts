@@ -4,6 +4,7 @@ import { environment } from '../../../environments/environment.development';
 import {v4 as UUIDV4} from 'uuid';
 import { RadioGroup, RadioOption } from '../../shared/components/radio-group/radio-group';
 import { LngLatLike } from 'mapbox-gl/esm';
+import { getRandomColor } from '../../shared/utils/random-color';
 
 mapboxgl.setAccessToken(environment.mapboxKey);
 
@@ -15,7 +16,6 @@ interface Marker {
   coordinates: [number, number];
   color: string;
 }
-
 
 @Component({
   selector: 'app-markers-page',
@@ -63,7 +63,7 @@ export class MarkersPage implements AfterViewInit {
     if (!this.map()) return;
 
     console.log('click', event.lngLat);
-    this.buildMarker(event.lngLat, this.markerRandomColor());
+    this.buildMarker(event.lngLat, getRandomColor());
   } 
 
   buildMarker(lngLat: mapboxgl.LngLat, color: string = 'blue') {
@@ -92,13 +92,6 @@ export class MarkersPage implements AfterViewInit {
       color,
     };
     this.markers.update((markers) => [...markers, newMarker]);
-  }
-
-  markerRandomColor() : string {
-    const color = '#xxxxxx'.replace(/x/g, (y) =>
-      ((Math.random() * 16) | 0).toString(16)
-    );
-    return color;
   }
 
   onMarkerSelected(markerId: string | null) {
