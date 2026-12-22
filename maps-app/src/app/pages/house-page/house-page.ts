@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { v4 as uuid } from 'uuid';
+import { MiniMaps } from '../../maps/mini-maps/mini-maps';
 
 interface HouseProperty {
   id: string;
@@ -12,7 +13,7 @@ interface HouseProperty {
 
 @Component({
   selector: 'app-house-page',
-  imports: [],
+  imports: [MiniMaps],
   templateUrl: './house-page.html',
 })
 export class HousePage {
@@ -56,4 +57,3 @@ export class HousePage {
     },
   ]);
 }
-
