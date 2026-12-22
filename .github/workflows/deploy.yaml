@@ -1,4 +1,4 @@
-name: PipesApp CI & Deploy
+name: MapsApp CI & Deploy
 
 on:
   push:
@@ -7,17 +7,21 @@ on:
       - develop
       - 'feature/*'
     paths:
-      - 'pipes-app/**'
+      - '.github/workflows/deploy.yaml'
+      - 'maps-app/**'
   pull_request:
     branches:
       - master
     paths:
-      - 'pipes-app/**'
+      - '.github/workflows/deploy.yaml'
+      - 'maps-app/**'
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      MAPBOX_KEY: ${{ secrets.MAPBOX_KEY }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -25,12 +29,12 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
-          cache-dependency-path: pipes-app/package-lock.json
+          cache-dependency-path: maps-app/package-lock.json
 
       - name: Install
-        working-directory: pipes-app
+        working-directory: maps-app
         run: |
           if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ]; then
             npm ci
@@ -39,22 +43,26 @@ jobs:
           fi
 
       - name: Lint
-        working-directory: pipes-app
+        working-directory: maps-app
         run: npm run lint --if-present
 
+      - name: Generate environment files
+        working-directory: maps-app
+        run: npm run envs
+
       - name: Test
-        working-directory: pipes-app
-        run: npm test -- --watch=false --browsers=ChromeHeadless
+        working-directory: maps-app
+        run: npm test -- --watch=false
 
       - name: Build
-        working-directory: pipes-app
+        working-directory: maps-app
         run: npm run build -- --configuration=production --base-href=/projects-learn-angular/
 
       - name: Upload dist
         uses: actions/upload-artifact@v4
         with:
-          name: pipesapp-dist
-          path: pipes-app/dist/**
+          name: mapsapp-dist
+          path: maps-app/dist/maps-app/browser/**
 
   deploy:
     if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop'
@@ -66,17 +74,17 @@ jobs:
       - name: Download dist
         uses: actions/download-artifact@v4
         with:
-          name: pipesapp-dist
+          name: mapsapp-dist
           path: dist
 
       - name: Prepare SPA 404
         run: |
-          cp dist/pipes-app/browser/index.html dist/pipes-app/browser/404.html
+          cp dist/index.html dist/404.html
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
-          publish_dir: dist/pipes-app/browser
+          publish_dir: dist
           force_orphan: true

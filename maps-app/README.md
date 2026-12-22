@@ -58,6 +58,14 @@ ng build
 
 This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
 
+## Deploying to GitHub Pages
+
+The repository workflow builds and tests `maps-app` when changes are pushed to a feature, `develop`, or `master` branch. It deploys to GitHub Pages only from `develop` or `master`.
+
+Before deploying, add a repository Actions secret named `MAPBOX_KEY` containing a Mapbox public access token. The token is included in the client-side app bundle, so use a public token and restrict its allowed URLs in Mapbox.
+
+After merging the changes to `develop` or `master`, the workflow publishes `maps-app` to the repository's `gh-pages` branch. The site is available at `https://felipecardona-alt.github.io/projects-learn-angular/`.
+
 ## Running unit tests
 
 To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
