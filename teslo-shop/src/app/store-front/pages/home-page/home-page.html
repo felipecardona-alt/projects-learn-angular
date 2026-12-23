@@ -1,1 +1,9 @@
-<p>home-page works!</p>
+<h1 class="text-3xl font-bold">Todos los productos</h1>
+<h2 class="text-lg">Para todos los gustos</h2>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 mt-2 gap-3">
+    <product-card [name]="'Producto 1'" [description]="'Descripción del producto 1'" />
+    <product-card [name]="'Producto 2'" [description]="'Descripción del producto 2'" />
+    <product-card [name]="'Producto 3'" [description]="'Descripción del producto 3'" />
+    <product-card [name]="'Producto 4'" [description]="'Descripción del producto 4'" />
+</div>
